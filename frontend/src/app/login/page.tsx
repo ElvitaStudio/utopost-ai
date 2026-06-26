@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Zap, Eye, EyeOff } from "lucide-react";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    // Phase 2: replace with real JWT auth
+    await new Promise((r) => setTimeout(r, 800));
+    setLoading(false);
+    router.push("/dashboard");
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface-900 px-4">
+      <div className="w-full max-w-sm">
+        {/* Logo */}
+        <div className="mb-8 flex flex-col items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-500">
+            <Zap className="h-5 w-5 text-white" />
+          </div>
+          <h1 className="text-xl font-bold text-white">Войти в AutoPost AI</h1>
+          <p className="text-sm text-white/40">Введи свои данные для входа</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="card space-y-4">
+          <div>
+            <label className="label">Email</label>
+            <input
+              type="email"
+              required
+              placeholder="you@example.com"
+              className="input"
+              autoComplete="email"
+            />
+          </div>
+          <div>
+            <label className="label">Пароль</label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="••••••••"
+                className="input pr-10"
+                autoComplete="current-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          {error && <p className="text-xs text-rose-400">{error}</p>}
+
+          <button type="submit" className="btn-primary w-full justify-center py-3" disabled={loading}>
+            {loading ? "Входим…" : "Войти"}
+          </button>
+        </form>
+
+        <p className="mt-5 text-center text-sm text-white/40">
+          Нет аккаунта?{" "}
+          <Link href="/register" className="text-brand-400 hover:text-brand-300 font-medium">
+            Зарегистрироваться
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
