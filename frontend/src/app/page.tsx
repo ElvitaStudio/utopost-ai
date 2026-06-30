@@ -334,12 +334,35 @@ export default function LandingPage() {
         </Link>
 
         {/* Nav links */}
-        <div className="hidden items-center gap-6 md:flex">
-          {([t.nav_features, t.nav_pricing, t.nav_blog] as string[]).map((l) => (
-            <a key={l} href="#" className="text-sm transition-colors hover:text-white" style={{ color: "rgba(255,255,255,.5)" }}>
-              {l}
-            </a>
-          ))}
+        <div className="hidden items-center gap-7 md:flex">
+          <a
+            href="#features"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="group relative text-sm font-medium text-white/80 transition-all hover:text-white hover:[text-shadow:0_0_12px_rgba(124,58,237,.6)]"
+          >
+            {t.nav_features}
+            <span className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-to-r from-violet-400 to-blue-400 transition-all duration-300 group-hover:w-full" />
+          </a>
+          <a
+            href="#pricing"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="group relative text-sm font-medium text-white/80 transition-all hover:text-white hover:[text-shadow:0_0_12px_rgba(124,58,237,.6)]"
+          >
+            {t.nav_pricing}
+            <span className="absolute -bottom-1 left-0 h-px w-0 bg-gradient-to-r from-violet-400 to-blue-400 transition-all duration-300 group-hover:w-full" />
+          </a>
+          <span
+            title="скоро"
+            className="cursor-not-allowed text-sm font-medium text-white/30"
+          >
+            {t.nav_blog}
+          </span>
         </div>
 
         {/* Right side: lang switcher + auth buttons */}
@@ -364,12 +387,6 @@ export default function LandingPage() {
           <Link href="/login"
             className="hidden items-center rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-white/70 transition-all hover:border-white/25 hover:text-white sm:inline-flex">
             {t.nav_login}
-          </Link>
-          <Link href="/register"
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95"
-            style={{ background: "linear-gradient(135deg,#7c3aed,#2563eb)" }}>
-            {t.nav_start}
-            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </nav>
@@ -457,7 +474,7 @@ export default function LandingPage() {
       {/* ════════════════════════════════════════
           FEATURES
       ════════════════════════════════════════ */}
-      <section className="relative px-6 py-24 md:px-10">
+      <section id="features" className="relative scroll-mt-16 px-6 py-24 md:px-10">
         <div className="mx-auto max-w-6xl">
           <div className="mb-14 text-center">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest" style={{ color: "#7c3aed" }}>
@@ -524,7 +541,7 @@ export default function LandingPage() {
       {/* ════════════════════════════════════════
           PRICING PREVIEW
       ════════════════════════════════════════ */}
-      <section className="px-6 py-24 md:px-10" style={{ borderTop: "1px solid rgba(255,255,255,.05)" }}>
+      <section id="pricing" className="scroll-mt-16 px-6 py-24 md:px-10" style={{ borderTop: "1px solid rgba(255,255,255,.05)" }}>
         <div className="mx-auto max-w-4xl">
           <div className="mb-14 text-center">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest" style={{ color: "#2563eb" }}>
