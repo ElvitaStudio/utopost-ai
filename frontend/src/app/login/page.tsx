@@ -5,9 +5,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Zap, Eye, EyeOff } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
+import { shellTranslations } from "@/lib/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { lang } = useLanguage();
+  const t = shellTranslations[lang];
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -33,13 +37,13 @@ export default function LoginPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-500">
             <Zap className="h-5 w-5 text-white" />
           </div>
-          <h1 className="text-xl font-bold text-white">Войти в AutoPost AI</h1>
-          <p className="text-sm text-white/40">Введи свои данные для входа</p>
+          <h1 className="text-xl font-bold text-white">{t.login_title}</h1>
+          <p className="text-sm text-white/40">{t.login_subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="card space-y-4">
           <div>
-            <label className="label">Email</label>
+            <label className="label">{t.login_email}</label>
             <input
               type="email"
               required
@@ -49,7 +53,7 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="label">Пароль</label>
+            <label className="label">{t.login_password}</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -71,14 +75,14 @@ export default function LoginPage() {
           {error && <p className="text-xs text-rose-400">{error}</p>}
 
           <button type="submit" className="btn-primary w-full justify-center py-3" disabled={loading}>
-            {loading ? "Входим…" : "Войти"}
+            {loading ? t.login_submit_loading : t.login_submit}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm text-white/40">
-          Нет аккаунта?{" "}
+          {t.login_no_account}{" "}
           <Link href="/register" className="text-brand-400 hover:text-brand-300 font-medium">
-            Зарегистрироваться
+            {t.login_register_link}
           </Link>
         </p>
       </div>

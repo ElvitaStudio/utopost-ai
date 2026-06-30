@@ -5,9 +5,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Zap } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useLanguage } from "@/context/LanguageContext";
+import { shellTranslations } from "@/lib/i18n";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { lang } = useLanguage();
+  const t = shellTranslations[lang];
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -28,22 +32,22 @@ export default function RegisterPage() {
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-500">
             <Zap className="h-5 w-5 text-white" />
           </div>
-          <h1 className="text-xl font-bold text-white">Создать аккаунт</h1>
-          <p className="text-sm text-white/40">Бесплатно — карта не нужна</p>
+          <h1 className="text-xl font-bold text-white">{t.register_title}</h1>
+          <p className="text-sm text-white/40">{t.register_subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="card space-y-4">
           <div>
-            <label className="label">Имя</label>
-            <input type="text" required placeholder="Иван Петров" className="input" />
+            <label className="label">{t.register_name}</label>
+            <input type="text" required placeholder={t.register_name_ph} className="input" />
           </div>
           <div>
-            <label className="label">Email</label>
+            <label className="label">{t.register_email}</label>
             <input type="email" required placeholder="you@example.com" className="input" />
           </div>
           <div>
-            <label className="label">Пароль</label>
-            <input type="password" required placeholder="Минимум 8 символов" className="input" minLength={8} />
+            <label className="label">{t.register_password}</label>
+            <input type="password" required placeholder={t.register_password_ph} className="input" minLength={8} />
           </div>
 
           <button
@@ -51,18 +55,18 @@ export default function RegisterPage() {
             className="btn-primary w-full justify-center py-3"
             disabled={loading}
           >
-            {loading ? "Создаём аккаунт…" : "Создать аккаунт"}
+            {loading ? t.register_submit_loading : t.register_submit}
           </button>
 
           <p className="text-center text-[11px] text-white/25">
-            Нажимая кнопку, вы соглашаетесь с условиями использования
+            {t.register_terms}
           </p>
         </form>
 
         <p className="mt-5 text-center text-sm text-white/40">
-          Уже есть аккаунт?{" "}
+          {t.register_has_account}{" "}
           <Link href="/login" className="text-brand-400 hover:text-brand-300 font-medium">
-            Войти
+            {t.register_login_link}
           </Link>
         </p>
       </div>
