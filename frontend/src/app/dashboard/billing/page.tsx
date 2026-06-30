@@ -2,107 +2,88 @@
 import { Check, Linkedin, Twitter, Zap } from "lucide-react";
 import { Header } from "@/components/Header";
 import { cn } from "@/lib/utils";
-
-const PLANS = [
-  {
-    id: "starter",
-    name: "Starter",
-    price: "$19",
-    period: "/мес",
-    desc: "Для фрилансеров и малого бизнеса",
-    highlight: false,
-    badge: null,
-    features: [
-      "3 проекта",
-      "30 постов / месяц",
-      "Telegram + Instagram",
-      "Базовая аналитика",
-      "Email поддержка",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$49",
-    period: "/мес",
-    desc: "Для активных брендов и агентств",
-    highlight: true,
-    badge: "Популярный",
-    features: [
-      "10 проектов",
-      "Безлимит постов",
-      "Все платформы",
-      "E-commerce генератор",
-      "Режим согласования",
-      "WordPress + Shopify",
-      "Приоритетная поддержка",
-    ],
-  },
-  {
-    id: "agency",
-    name: "Agency",
-    price: "$129",
-    period: "/мес",
-    desc: "Для команд и digital-агентств",
-    highlight: false,
-    badge: null,
-    features: [
-      "Безлимит проектов",
-      "Белый лейбл",
-      "Мультиаккаунт",
-      "API доступ",
-      "Менеджер аккаунта",
-      "SLA 99.9%",
-    ],
-  },
-  {
-    id: "b2b",
-    name: "B2B LinkedIn & X",
-    price: "$149",
-    period: "/мес",
-    desc: "LinkedIn + X для B2B контент-маркетинга",
-    highlight: false,
-    badge: "B2B",
-    features: [
-      "LinkedIn + X (Twitter) только",
-      "60 постов / месяц",
-      "Безлимит Thought Leadership статей",
-      "LinkedIn Article Publisher",
-      "X Thread Generator (3-7 твитов)",
-      "B2B AI-промпты и тоны",
-      "Расширенная аналитика",
-      "Приоритетная поддержка",
-    ],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: "По запросу",
-    period: "",
-    desc: "Кастомная интеграция под бизнес",
-    highlight: false,
-    badge: null,
-    features: [
-      "On-premise развёртывание",
-      "Кастомные AI-модели",
-      "SSO / SAML",
-      "Выделенная поддержка 24/7",
-      "NDA и безопасность данных",
-    ],
-  },
-];
+import { useLanguage } from "@/context/LanguageContext";
+import { shellTranslations } from "@/lib/i18n";
 
 export default function BillingPage() {
+  const { lang } = useLanguage();
+  const t = shellTranslations[lang];
+
+  const PLANS = [
+    {
+      id: "starter",
+      name: "Starter",
+      price: "$19",
+      period: t.bill_period,
+      desc: t.bill_starter_desc,
+      highlight: false,
+      badge: null as string | null,
+      features: [t.bill_starter_f1, t.bill_starter_f2, t.bill_starter_f3, t.bill_starter_f4, t.bill_starter_f5],
+    },
+    {
+      id: "pro",
+      name: "Pro",
+      price: "$49",
+      period: t.bill_period,
+      desc: t.bill_pro_desc,
+      highlight: true,
+      badge: t.bill_pro_badge as string | null,
+      features: [t.bill_pro_f1, t.bill_pro_f2, t.bill_pro_f3, t.bill_pro_f4, t.bill_pro_f5, t.bill_pro_f6, t.bill_pro_f7],
+    },
+    {
+      id: "agency",
+      name: "Agency",
+      price: "$129",
+      period: t.bill_period,
+      desc: t.bill_agency_desc,
+      highlight: false,
+      badge: null as string | null,
+      features: [t.bill_agency_f1, t.bill_agency_f2, t.bill_agency_f3, t.bill_agency_f4, t.bill_agency_f5, t.bill_agency_f6],
+    },
+    {
+      id: "b2b",
+      name: "B2B LinkedIn & X",
+      price: "$149",
+      period: t.bill_period,
+      desc: t.bill_b2b_desc,
+      highlight: false,
+      badge: t.bill_b2b_badge as string | null,
+      features: [
+        t.bill_b2b_f1, t.bill_b2b_f2, t.bill_b2b_f3, t.bill_b2b_f4,
+        t.bill_b2b_f5, t.bill_b2b_f6, t.bill_b2b_f7, t.bill_b2b_f8,
+      ],
+    },
+    {
+      id: "enterprise",
+      name: "Enterprise",
+      price: t.bill_enterprise_price,
+      period: "",
+      desc: t.bill_enterprise_desc,
+      highlight: false,
+      badge: null as string | null,
+      features: [
+        t.bill_enterprise_f1, t.bill_enterprise_f2, t.bill_enterprise_f3,
+        t.bill_enterprise_f4, t.bill_enterprise_f5,
+      ],
+    },
+  ];
+
+  const FAQ = [
+    [t.bill_faq_1_q, t.bill_faq_1_a],
+    [t.bill_faq_2_q, t.bill_faq_2_a],
+    [t.bill_faq_3_q, t.bill_faq_3_a],
+  ];
+
   return (
     <>
-      <Header title="Тарифы" subtitle="Выбери план под свои задачи" />
+      <Header title={t.bill_title} subtitle={t.bill_subtitle} />
 
       <div className="p-6 space-y-8">
         {/* Header */}
         <div className="text-center max-w-xl mx-auto">
-          <h2 className="text-2xl font-bold text-white">Простые и прозрачные цены</h2>
+          <h2 className="text-2xl font-bold text-white">{t.bill_heading}</h2>
           <p className="mt-2 text-sm text-white/40">
-            Все планы включают 14-дневный пробный период. Отмена в любое время.
+            {t.bill_subheading}
           </p>
         </div>
 
@@ -197,9 +178,9 @@ export default function BillingPage() {
                     ? "inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 font-semibold text-white transition-all hover:bg-blue-700 active:scale-95"
                     : "btn-secondary"
                 )}
-                onClick={() => alert("Stripe интеграция — Phase 5")}
+                onClick={() => alert("Stripe — Phase 5")}
               >
-                {plan.id === "enterprise" ? "Связаться с нами" : "Выбрать план"}
+                {plan.id === "enterprise" ? t.bill_cta_enterprise : t.bill_cta}
               </button>
             </div>
           ))}
@@ -207,12 +188,8 @@ export default function BillingPage() {
 
         {/* FAQ */}
         <div className="card max-w-xl mx-auto space-y-4">
-          <h3 className="font-semibold text-white">Часто задаваемые вопросы</h3>
-          {[
-            ["Можно ли отменить подписку?", "Да, в любое время без штрафов. Доступ сохраняется до конца оплаченного периода."],
-            ["Что считается постом?", "Каждый сгенерированный и опубликованный материал на любой платформе."],
-            ["Есть ли бесплатный план?", "Да — 10 постов в месяц бесплатно, карта не нужна."],
-          ].map(([q, a]) => (
+          <h3 className="font-semibold text-white">{t.bill_faq_title}</h3>
+          {FAQ.map(([q, a]) => (
             <div key={q}>
               <p className="text-sm font-medium text-white/80">{q}</p>
               <p className="text-sm text-white/40 mt-1">{a}</p>

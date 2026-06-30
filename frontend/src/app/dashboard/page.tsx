@@ -6,8 +6,12 @@ import { Header } from "@/components/Header";
 import { StatCard } from "@/components/StatCard";
 import { PostCard } from "@/components/PostCard";
 import { api, type Post, type Project } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
+import { shellTranslations } from "@/lib/i18n";
 
 export default function DashboardPage() {
+  const { lang } = useLanguage();
+  const t = shellTranslations[lang];
   const [posts, setPosts] = useState<Post[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,15 +40,15 @@ export default function DashboardPage() {
   return (
     <>
       <Header
-        title="Обзор"
-        subtitle="Добро пожаловать в AutoPost AI"
+        title={t.dash_title}
+        subtitle={t.dash_subtitle}
         actions={
           <button
             className="btn-ghost text-sm"
             onClick={() => window.location.reload()}
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Обновить
+            {t.dash_refresh}
           </button>
         }
       />
@@ -53,24 +57,24 @@ export default function DashboardPage() {
         {/* Stats */}
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Опубликовано постов"
+            label={t.dash_stat_published}
             value={loading ? "—" : published}
             icon={CheckCircle2}
-            trend={{ value: "за всё время", positive: true }}
+            trend={{ value: t.dash_stat_published_trend, positive: true }}
             accent
           />
           <StatCard
-            label="Активных проектов"
+            label={t.dash_stat_projects}
             value={loading ? "—" : projects.length}
             icon={Globe2}
           />
           <StatCard
-            label="Ожидают апрув"
+            label={t.dash_stat_pending}
             value={loading ? "—" : pending}
             icon={Clock}
           />
           <StatCard
-            label="Всего постов"
+            label={t.dash_stat_total}
             value={loading ? "—" : posts.length}
             icon={BarChart3}
           />
@@ -80,11 +84,11 @@ export default function DashboardPage() {
         {nextPost && (
           <div className="card border-brand-500/20 bg-brand-500/5">
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-400 mb-2">
-              Следующая публикация
+              {t.dash_next_publish}
             </p>
             <p className="text-sm text-white/80 line-clamp-2">{nextPost.text}</p>
             <p className="mt-2 text-xs text-white/30">
-              {new Date(nextPost.scheduled_at).toLocaleString("ru-RU")}
+              {new Date(nextPost.scheduled_at).toLocaleString(t.locale_code)}
             </p>
           </div>
         )}
@@ -92,7 +96,7 @@ export default function DashboardPage() {
         {/* Recent posts */}
         <div>
           <h2 className="text-sm font-semibold text-white/60 mb-3 uppercase tracking-wider">
-            Последние посты
+            {t.dash_recent_posts}
           </h2>
           {loading ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -102,7 +106,7 @@ export default function DashboardPage() {
             </div>
           ) : recentPosts.length === 0 ? (
             <div className="card py-12 text-center text-sm text-white/30">
-              Постов пока нет. Создайте первый проект!
+              {t.dash_no_posts}
             </div>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

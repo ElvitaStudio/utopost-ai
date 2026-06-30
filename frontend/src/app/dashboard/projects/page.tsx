@@ -6,8 +6,12 @@ import { Plus, FolderKanban, ArrowRight, Trash2 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { api, type Project } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { shellTranslations } from "@/lib/i18n";
 
 export default function ProjectsPage() {
+  const { lang } = useLanguage();
+  const t = shellTranslations[lang];
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,7 +20,7 @@ export default function ProjectsPage() {
   }, []);
 
   async function handleDelete(id: number) {
-    if (!confirm("Удалить проект и все его данные?")) return;
+    if (!confirm(t.proj_delete_confirm)) return;
     await api.projects.delete(id);
     setProjects((prev) => prev.filter((p) => p.id !== id));
   }
@@ -24,12 +28,12 @@ export default function ProjectsPage() {
   return (
     <>
       <Header
-        title="Проекты"
-        subtitle={`${projects.length} проектов`}
+        title={t.proj_title}
+        subtitle={`${projects.length} ${t.proj_count_suffix}`}
         actions={
           <Link href="/dashboard/projects/new" className="btn-primary text-sm">
             <Plus className="h-4 w-4" />
-            Новый проект
+            {t.proj_new}
           </Link>
         }
       />
@@ -47,12 +51,12 @@ export default function ProjectsPage() {
               <FolderKanban className="h-7 w-7" />
             </div>
             <div>
-              <p className="font-semibold text-white/60">Нет проектов</p>
-              <p className="text-sm text-white/30 mt-1">Создайте первый и начните генерировать контент</p>
+              <p className="font-semibold text-white/60">{t.proj_empty_title}</p>
+              <p className="text-sm text-white/30 mt-1">{t.proj_empty_sub}</p>
             </div>
             <Link href="/dashboard/projects/new" className="btn-primary mt-2">
               <Plus className="h-4 w-4" />
-              Создать проект
+              {t.proj_create}
             </Link>
           </div>
         ) : (
@@ -91,7 +95,7 @@ export default function ProjectsPage() {
                     href={`/dashboard/projects/${project.id}`}
                     className="btn-ghost h-8 px-3 text-xs text-brand-400 hover:text-brand-300"
                   >
-                    Открыть
+                    {t.proj_open}
                     <ArrowRight className="h-3 w-3" />
                   </Link>
                 </div>
