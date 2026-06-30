@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Search } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 interface HeaderProps {
   title: string;
@@ -17,6 +18,7 @@ export function Header({ title, subtitle, actions }: HeaderProps) {
       </div>
       <div className="flex items-center gap-2">
         {actions}
+        <LanguageSwitcher />
         <button className="btn-ghost h-9 w-9 justify-center p-0">
           <Search className="h-4 w-4" />
         </button>

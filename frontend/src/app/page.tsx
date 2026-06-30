@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import {
   ArrowRight,
   BarChart3,
@@ -15,10 +14,10 @@ import {
   Star,
   Zap,
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 // ─── i18n ─────────────────────────────────────────────────────────────────────
-
-type Lang = "ru" | "en" | "ua";
 
 const translations = {
   ru: {
@@ -259,15 +258,6 @@ const translations = {
 
 // ─── Static icon/color data (language-independent) ────────────────────────────
 
-import {
-  BarChart3 as _BarChart3,
-  Bot as _Bot,
-  Calendar as _Calendar,
-  Globe2 as _Globe2,
-  Package as _Package,
-  ShieldCheck as _ShieldCheck,
-} from "lucide-react";
-
 const FEATURE_META = [
   { icon: Bot,        color: "from-violet-500/20 to-violet-500/0", accent: "text-violet-400", tk: ["feat_1_title", "feat_1_desc"] as const },
   { icon: Calendar,   color: "from-blue-500/20 to-blue-500/0",     accent: "text-blue-400",   tk: ["feat_2_title", "feat_2_desc"] as const },
@@ -285,12 +275,10 @@ const STEP_META = [
 
 const AVATARS = ["🧑‍💻", "👩‍🎨", "🧑‍🚀", "👩‍💼", "🧑‍🎤", "👩‍🔬"];
 
-const LANG_LABELS: Record<Lang, string> = { ru: "RU", en: "EN", ua: "UA" };
-
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function LandingPage() {
-  const [lang, setLang] = useState<Lang>("ru");
+  const { lang } = useLanguage();
   const t = translations[lang];
 
   // Pricing rows built from translation keys
@@ -369,20 +357,7 @@ export default function LandingPage() {
         <div className="flex items-center gap-2">
 
           {/* Language switcher */}
-          <div className="mr-1 flex items-center rounded-xl p-0.5" style={{ background: "rgba(255,255,255,.06)", border: "1px solid rgba(255,255,255,.08)" }}>
-            {(["ru", "en", "ua"] as Lang[]).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className="rounded-lg px-2.5 py-1 text-xs font-semibold transition-all"
-                style={lang === l
-                  ? { background: "linear-gradient(135deg,#7c3aed,#2563eb)", color: "#fff" }
-                  : { color: "rgba(255,255,255,.4)" }}
-              >
-                {LANG_LABELS[l]}
-              </button>
-            ))}
-          </div>
+          <LanguageSwitcher className="mr-1" />
 
           <Link href="/login"
             className="hidden items-center rounded-xl border border-white/10 px-4 py-2 text-sm font-medium text-white/70 transition-all hover:border-white/25 hover:text-white sm:inline-flex">
