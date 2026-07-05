@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
 from ecom.router import router as ecom_router
-from routers import approvals, content_plans, platforms, posts, projects
+from routers import approvals, auth, content_plans, platforms, posts, projects
 from scheduler import setup_scheduler
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -37,6 +37,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(platforms.router)
 app.include_router(content_plans.router)

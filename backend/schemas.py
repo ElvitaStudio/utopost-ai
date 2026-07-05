@@ -10,17 +10,26 @@ from models import ApprovalAction, PlatformType, PostStatus
 class UserCreate(BaseModel):
     email: EmailStr
     password: str
+    name: str | None = None
     telegram_id: str | None = None
 
 
 class UserOut(BaseModel):
     id: int
     email: str
+    name: str | None
+    plan: str
     telegram_id: str | None
     is_active: bool
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
 
 
 # ── Project ───────────────────────────────────────────────────────────────────
