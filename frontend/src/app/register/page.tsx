@@ -7,19 +7,30 @@ import { Zap } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/context/LanguageContext";
 import { shellTranslations } from "@/lib/i18n";
+import { api } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { lang } = useLanguage();
   const t = shellTranslations[lang];
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError("");
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-    router.push("/dashboard");
+    try {
+      await api.auth.register(email, password, name || undefined);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка регистрации");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -39,16 +50,41 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="card space-y-4">
           <div>
             <label className="label">{t.register_name}</label>
-            <input type="text" required placeholder={t.register_name_ph} className="input" />
+            <input
+              type="text"
+              placeholder={t.register_name_ph}
+              className="input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <div>
             <label className="label">{t.register_email}</label>
-            <input type="email" required placeholder="you@example.com" className="input" />
+            <input
+              type="email"
+              required
+              placeholder="you@example.com"
+              className="input"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div>
             <label className="label">{t.register_password}</label>
-            <input type="password" required placeholder={t.register_password_ph} className="input" minLength={8} />
+            <input
+              type="password"
+              required
+              placeholder={t.register_password_ph}
+              className="input"
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
+
+          {error && <p className="text-xs text-rose-400">{error}</p>}
 
           <button
             type="submit"

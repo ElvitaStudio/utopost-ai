@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Header } from "@/components/Header";
 import { api, type PlatformType } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { clearSession } from "@/lib/api";
 
 const TONES = ["professional", "friendly", "humorous", "inspirational", "educational"];
 const LANGUAGES = ["Русский", "Украинский", "English"];
@@ -40,20 +41,28 @@ export default function NewProjectPage() {
   async function handleSubmit() {
     if (!name.trim()) return;
     setLoading(true);
-    const project = await api.projects.create({
-      name,
-      description: `${language} | ${frequency}`,
-      niche,
-      tone,
-      approval_mode: approvalMode,
-    });
-    // Create platform stubs (user needs to fill chat_id later)
-    await Promise.allSettled(
-      selectedPlatforms.map((pt) =>
-        api.platforms.create({ project_id: project.id, platform_type: pt, chat_id: "pending" })
-      )
-    );
-    router.push(`/dashboard/projects/${project.id}`);
+    try {
+      const project = await api.projects.create({
+        name,
+        description: `${language} | ${frequency}`,
+        niche,
+        tone,
+        approval_mode: approvalMode,
+      });
+      await Promise.allSettled(
+        selectedPlatforms.map((pt) =>
+          api.platforms.create({ project_id: project.id, platform_type: pt, chat_id: "pending" })
+        )
+      );
+      router.push(`/dashboard/projects/${project.id}`);
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes("401")) {
+        clearSession();
+        router.push("/login");
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

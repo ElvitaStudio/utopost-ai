@@ -1,5 +1,7 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8020";
 
+export const TOKEN_KEY = "autopost_token";
+
 class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -7,10 +9,24 @@ class ApiError extends Error {
   }
 }
 
+function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+      ...init?.headers,
+    },
   });
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
@@ -33,6 +49,22 @@ export type PostStatus =
 export type PlatformType = "telegram" | "instagram" | "twitter" | "linkedin";
 export type EcomPlatform = "shopify" | "prom_ua" | "rozetka";
 export type EcomJobStatus = "pending" | "processing" | "done" | "failed";
+
+export interface User {
+  id: number;
+  email: string;
+  name: string | null;
+  plan: string;
+  telegram_id: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AuthToken {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
 
 export interface Project {
   id: number;
@@ -102,9 +134,63 @@ export interface EcomJob {
   items?: EcomItem[];
 }
 
-// ── Projects ───────────────────────────────────────────────────────────────
+// ── Auth helpers ───────────────────────────────────────────────────────────
+
+function saveSession(data: AuthToken): void {
+  localStorage.setItem(TOKEN_KEY, data.access_token);
+  localStorage.setItem("autopost_user", JSON.stringify(data.user));
+}
+
+export function clearSession(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem("autopost_user");
+}
+
+export function getStoredUser(): User | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem("autopost_user");
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+// ── API ────────────────────────────────────────────────────────────────────
 
 export const api = {
+  auth: {
+    register: async (email: string, password: string, name?: string): Promise<AuthToken> => {
+      const data = await request<AuthToken>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ email, password, name }),
+      });
+      saveSession(data);
+      return data;
+    },
+
+    // /auth/login expects OAuth2 form (application/x-www-form-urlencoded)
+    login: async (email: string, password: string): Promise<AuthToken> => {
+      const body = new URLSearchParams({ username: email, password });
+      const res = await fetch(`${BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => res.statusText);
+        throw new ApiError(res.status, text);
+      }
+      const data = (await res.json()) as AuthToken;
+      saveSession(data);
+      return data;
+    },
+
+    me: () => request<User>("/auth/me"),
+
+    logout: () => clearSession(),
+  },
+
   projects: {
     list: () => request<Project[]>("/projects/"),
     get: (id: number) => request<Project>(`/projects/${id}`),
@@ -143,7 +229,11 @@ export const api = {
       const form = new FormData();
       form.append("platform", platform);
       form.append("file", file);
-      return fetch(`${BASE}/ecom/jobs`, { method: "POST", body: form }).then((r) => {
+      return fetch(`${BASE}/ecom/jobs`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: form,
+      }).then((r) => {
         if (!r.ok) throw new ApiError(r.status, r.statusText);
         return r.json() as Promise<EcomJob>;
       });

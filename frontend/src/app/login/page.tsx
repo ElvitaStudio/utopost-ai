@@ -7,11 +7,14 @@ import { Zap, Eye, EyeOff } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/context/LanguageContext";
 import { shellTranslations } from "@/lib/i18n";
+import { api } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
   const { lang } = useLanguage();
   const t = shellTranslations[lang];
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -20,10 +23,14 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    // Phase 2: replace with real JWT auth
-    await new Promise((r) => setTimeout(r, 800));
-    setLoading(false);
-    router.push("/dashboard");
+    try {
+      await api.auth.login(email, password);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Ошибка входа");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -50,6 +57,8 @@ export default function LoginPage() {
               placeholder="you@example.com"
               className="input"
               autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
           <div>
@@ -61,6 +70,8 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 className="input pr-10"
                 autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
               <button
                 type="button"
